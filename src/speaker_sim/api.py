@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -648,7 +649,30 @@ def api_export_obj(design: SystemDesign) -> PlainTextResponse:
     )
 
 
-# Mount built frontend if present (resolved relative to repo root via pathlib.Path)
-_FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
-if _FRONTEND_DIST.is_dir():
+def _resolve_frontend_dist() -> Path | None:
+    """Locate built frontend/dist in source tree, PyInstaller frozen bundle, or installed package."""
+    candidates: list[Path] = []
+    meipass = getattr(sys, "_MEIPASS", None)
+    if meipass:
+        candidates.append(Path(meipass) / "frontend" / "dist")
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        candidates.extend(
+            [
+                exe_dir / "frontend" / "dist",
+                exe_dir / "_internal" / "frontend" / "dist",
+                exe_dir.parent / "Resources" / "frontend" / "dist",
+            ]
+        )
+    candidates.append(Path(__file__).resolve().parents[2] / "frontend" / "dist")
+    candidates.append(Path.cwd() / "frontend" / "dist")
+    for cand in candidates:
+        if cand.is_dir() and (cand / "index.html").is_file():
+            return cand
+    return None
+
+
+# Mount built frontend if present (resolved across source & PyInstaller/native packages)
+_FRONTEND_DIST = _resolve_frontend_dist()
+if _FRONTEND_DIST is not None:
     app.mount("/", StaticFiles(directory=str(_FRONTEND_DIST), html=True), name="frontend")

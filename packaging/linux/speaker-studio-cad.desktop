@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Speaker Studio CAD
+GenericName=Loudspeaker CAD & Acoustic Analyzer
+Comment=Parametric 3D Loudspeaker CAD, Folded Horn Fitter, FreeCAD Importer, Acoustic Physics & 3D Printer DFM Suite
+Exec=/usr/bin/speaker-studio-cad %U
+Icon=speaker-studio-cad
+Terminal=false
+Categories=AudioVideo;Audio;Engineering;Graphics;Science;
+Keywords=speaker;loudspeaker;acoustics;cad;horn;freecad;3dprinting;crossover;
+StartupNotify=true

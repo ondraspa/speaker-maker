@@ -1,0 +1,48 @@
+name: "speaker-studio-cad"
+arch: "${NFPM_ARCH:-amd64}"
+platform: "linux"
+version: "${APP_VERSION:-1.0.0}"
+release: "1"
+section: "sound"
+priority: "optional"
+maintainer: "ondraspa <ondrej.blazik@gmail.com>"
+description: |
+  Speaker Studio CAD — Parametric 3D Loudspeaker CAD, Acoustic Physics & DFM Suite.
+  Watertight manifold3d enclosure CAD, defined-length folded horn auto-fitter,
+  FreeCAD (.FCStd/.STL/.OBJ/.3MF) outer box importer, sound-way self-intersection
+  unfolding, 22 frequency-band speaker presets, and 17-printer FDM/SLA DFM exports.
+vendor: "Speaker Studio CAD"
+homepage: "https://github.com/ondraspa/speaker-maker"
+license: "MIT"
+
+contents:
+  - src: ../../dist/speaker-studio-cad/
+    dst: /opt/speaker-studio-cad
+    type: tree
+  - src: /opt/speaker-studio-cad/speaker-studio-cad
+    dst: /usr/bin/speaker-studio-cad
+    type: symlink
+  - src: ./speaker-studio-cad.desktop
+    dst: /usr/share/applications/speaker-studio-cad.desktop
+  - src: ../icons/speaker-studio-cad.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/speaker-studio-cad.svg
+  - src: ../icons/speaker-studio-cad.png
+    dst: /usr/share/icons/hicolor/512x512/apps/speaker-studio-cad.png
+  - src: ../../LICENSE
+    dst: /usr/share/licenses/speaker-studio-cad/LICENSE
+
+scripts:
+  postinstall: ./postinstall.sh
+  postremove: ./postinstall.sh
+
+overrides:
+  deb:
+    recommends:
+      - xdg-utils
+  rpm:
+    group: Applications/Multimedia
+    recommends:
+      - xdg-utils
+  archlinux:
+    pkgbase: speaker-studio-cad
+    replaces: []

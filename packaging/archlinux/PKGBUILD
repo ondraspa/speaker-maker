@@ -1,0 +1,31 @@
+# Maintainer: ondraspa <ondrej.blazik@gmail.com>
+pkgname=speaker-studio-cad
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Parametric 3D Loudspeaker CAD, Electro-Acoustic Physics Simulator, FreeCAD Importer, Folded Horn Fitter & 17-Printer DFM Suite"
+arch=('x86_64' 'aarch64')
+url="https://github.com/ondraspa/speaker-maker"
+license=('MIT')
+depends=('xdg-utils')
+makedepends=('python>=3.12' 'uv' 'nodejs>=20' 'npm')
+source=("${pkgname}-${pkgver}.tar.gz::https://github.com/ondraspa/speaker-maker/archive/refs/tags/v${pkgver}.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "${srcdir}/speaker-maker-${pkgver}"
+  (cd frontend && npm ci && npm run build)
+  uv sync --frozen --extra build
+  APP_VERSION="${pkgver}" uv run pyinstaller --noconfirm --clean packaging/speaker_studio.spec
+}
+
+package() {
+  cd "${srcdir}/speaker-maker-${pkgver}"
+  install -dm755 "${pkgdir}/opt/${pkgname}"
+  cp -a dist/speaker-studio-cad/. "${pkgdir}/opt/${pkgname}/"
+  install -dm755 "${pkgdir}/usr/bin"
+  ln -s "/opt/${pkgname}/speaker-studio-cad" "${pkgdir}/usr/bin/${pkgname}"
+  install -Dm644 packaging/linux/speaker-studio-cad.desktop "${pkgdir}/usr/share/applications/${pkgname}.desktop"
+  install -Dm644 packaging/icons/speaker-studio-cad.svg "${pkgdir}/usr/share/icons/hicolor/scalable/apps/${pkgname}.svg"
+  install -Dm644 packaging/icons/speaker-studio-cad.png "${pkgdir}/usr/share/icons/hicolor/512x512/apps/${pkgname}.png"
+  install -Dm644 LICENSE "${pkgdir}/usr/share/licenses/${pkgname}/LICENSE"
+}

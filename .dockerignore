@@ -9,6 +9,9 @@ frontend/dist/
 src-tauri/target/
 tests/
 out/
+dist/
+build/
+release/
 .DS_Store
 *.log
 .env

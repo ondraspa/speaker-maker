@@ -1,0 +1,228 @@
+name: Multi-Platform Installable Releases
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (without leading v, e.g. 1.0.1)"
+        required: false
+        default: "1.0.0"
+
+permissions:
+  contents: write
+
+jobs:
+  resolve-version:
+    name: Resolve Release Version
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.ver.outputs.version }}
+      tag: ${{ steps.ver.outputs.tag }}
+    steps:
+      - id: ver
+        shell: bash
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+            VER="${TAG#v}"
+          else
+            VER="${{ github.event.inputs.version || '1.0.0' }}"
+            TAG="v${VER}"
+          fi
+          echo "version=${VER}" >> "$GITHUB_OUTPUT"
+          echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+          echo "Resolved release version=${VER} tag=${TAG}"
+
+  build-macos:
+    name: macOS Installer (${{ matrix.arch }})
+    needs: resolve-version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            os: macos-15
+          - arch: x86_64
+            os: macos-15-intel
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Build production frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Install Python build dependencies
+        run: uv sync --frozen --extra build
+      - name: Build standalone macOS .app bundle
+        env:
+          APP_VERSION: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          uv run python packaging/generate_icons.py
+          uv run pyinstaller --noconfirm --clean packaging/speaker_studio.spec
+      - name: Smoke-test standalone macOS binary
+        run: |
+          "dist/Speaker Studio CAD.app/Contents/MacOS/speaker-studio-cad" --health-check --port 18765
+      - name: Package macOS .dmg installer
+        run: |
+          chmod +x packaging/macos/build_dmg.sh
+          packaging/macos/build_dmg.sh "${{ needs.resolve-version.outputs.version }}" "${{ matrix.arch }}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}-installer
+          path: release/*.dmg
+
+  build-linux:
+    name: Linux Installers (.deb, .rpm, Arch .pkg.tar.zst)
+    needs: resolve-version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install nfpm packager
+        run: |
+          NFPM_VER="2.41.1"
+          curl -fsSL "https://github.com/goreleaser/nfpm/releases/download/v${NFPM_VER}/nfpm_${NFPM_VER}_Linux_x86_64.tar.gz" -o /tmp/nfpm.tar.gz
+          sudo tar -xzf /tmp/nfpm.tar.gz -C /usr/local/bin nfpm
+          nfpm --version
+      - name: Build production frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Install Python build dependencies
+        run: uv sync --frozen --extra build
+      - name: Build standalone Linux binary bundle
+        env:
+          APP_VERSION: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          uv run python packaging/generate_icons.py
+          uv run pyinstaller --noconfirm --clean packaging/speaker_studio.spec
+      - name: Smoke-test standalone Linux binary
+        run: |
+          ./dist/speaker-studio-cad/speaker-studio-cad --health-check --port 18765
+      - name: Build .deb, .rpm, and Arch .pkg.tar.zst packages
+        run: |
+          chmod +x packaging/linux/build_linux_packages.sh
+          packaging/linux/build_linux_packages.sh "${{ needs.resolve-version.outputs.version }}" amd64
+      - name: Verify .deb installation on Ubuntu
+        run: |
+          DEB_FILE="release/speaker-studio-cad_${{ needs.resolve-version.outputs.version }}_amd64.deb"
+          dpkg-deb --info "${DEB_FILE}"
+          sudo apt-get update
+          sudo apt-get install -y "./${DEB_FILE}"
+          speaker-studio-cad --health-check --port 18766
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-installers
+          path: |
+            release/*.deb
+            release/*.rpm
+            release/*.pkg.tar.zst
+
+  build-windows:
+    name: Windows x64 Setup Installer (.exe)
+    needs: resolve-version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Build production frontend
+        working-directory: frontend
+        run: npm ci && npm run build
+      - name: Install Python build dependencies
+        run: uv sync --frozen --extra build
+      - name: Build standalone Windows executable bundle
+        shell: pwsh
+        env:
+          APP_VERSION: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          uv run python packaging/generate_icons.py
+          uv run pyinstaller --noconfirm --clean packaging/speaker_studio.spec
+      - name: Smoke-test standalone Windows binary
+        shell: pwsh
+        run: |
+          & ".\dist\speaker-studio-cad\SpeakerStudioCAD.exe" --health-check --port 18765
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Build Windows Inno Setup installer (.exe)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "iscc" }
+          & $iscc "/DAppVersion=${{ needs.resolve-version.outputs.version }}" "packaging\windows\speaker_studio.iss"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Get-ChildItem release\*.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64-installer
+          path: release/*.exe
+
+  publish-release:
+    name: Publish GitHub Release with All Installers
+    needs: [resolve-version, build-macos, build-linux, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: all-artifacts
+          merge-multiple: true
+      - name: Include Arch PKGBUILD & generate SHA256SUMS.txt
+        run: |
+          cp packaging/archlinux/PKGBUILD all-artifacts/PKGBUILD
+          cd all-artifacts
+          sha256sum * > SHA256SUMS.txt
+          ls -lh
+          cat SHA256SUMS.txt
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ needs.resolve-version.outputs.tag }}
+          VER: ${{ needs.resolve-version.outputs.version }}
+        run: |
+          cat > /tmp/release_notes.md <<EOF
+          # Speaker Studio CAD ${TAG} — Cross-Platform Installable Release
+
+          Self-contained native installers (no Python or Node.js required):
+
+          | Platform | Package | Install Command / Usage |
+          | --- | --- | --- |
+          | **macOS Apple Silicon (M1–M4)** | \`SpeakerStudioCAD-${VER}-macos-arm64.dmg\` | Open DMG → drag **Speaker Studio CAD.app** to Applications |
+          | **macOS Intel (x86_64)** | \`SpeakerStudioCAD-${VER}-macos-x86_64.dmg\` | Open DMG → drag **Speaker Studio CAD.app** to Applications |
+          | **Debian / Ubuntu / Mint** | \`speaker-studio-cad_${VER}_amd64.deb\` | \`sudo apt install ./speaker-studio-cad_${VER}_amd64.deb\` |
+          | **Fedora / RHEL / openSUSE** | \`speaker-studio-cad-${VER}-1.x86_64.rpm\` | \`sudo dnf install ./speaker-studio-cad-${VER}-1.x86_64.rpm\` |
+          | **Arch Linux / Manjaro / EndeavourOS** | \`speaker-studio-cad-${VER}-1-x86_64.pkg.tar.zst\` | \`sudo pacman -U ./speaker-studio-cad-${VER}-1-x86_64.pkg.tar.zst\` (or build from \`PKGBUILD\`) |
+          | **Windows 10 / 11 (x64)** | \`SpeakerStudioCAD-${VER}-windows-x64-setup.exe\` | Run Setup Wizard → launch from Start Menu or Desktop |
+
+          Verify downloads with \`SHA256SUMS.txt\`.
+          EOF
+
+          if gh release view "${TAG}" >/dev/null 2>&1; then
+            gh release upload "${TAG}" all-artifacts/* --clobber
+            gh release edit "${TAG}" --notes-file /tmp/release_notes.md
+          else
+            gh release create "${TAG}" all-artifacts/* \
+              --title "Speaker Studio CAD ${TAG}" \
+              --notes-file /tmp/release_notes.md
+          fi

@@ -179,7 +179,22 @@ speaker-maker/
 
 ## How to Use It
 
-### Installation & Quick Start
+### Download Native Installers (Recommended — Zero Dependencies)
+
+Download the pre-built standalone installer for your OS from [**GitHub Releases**](https://github.com/ondraspa/speaker-maker/releases) (no Python or Node.js required):
+
+| Platform | Package | Install Instructions |
+| --- | --- | --- |
+| **macOS Apple Silicon (M1–M4)** | `SpeakerStudioCAD-<ver>-macos-arm64.dmg` | Open `.dmg` → drag **Speaker Studio CAD.app** to **Applications** |
+| **macOS Intel (`x86_64`)** | `SpeakerStudioCAD-<ver>-macos-x86_64.dmg` | Open `.dmg` → drag **Speaker Studio CAD.app** to **Applications** |
+| **Linux — Debian / Ubuntu / Mint** | `speaker-studio-cad_<ver>_amd64.deb` | `sudo apt install ./speaker-studio-cad_<ver>_amd64.deb` |
+| **Linux — Fedora / RHEL / openSUSE** | `speaker-studio-cad-<ver>-1.x86_64.rpm` | `sudo dnf install ./speaker-studio-cad-<ver>-1.x86_64.rpm` |
+| **Linux — Arch / Manjaro / EndeavourOS** | `speaker-studio-cad-<ver>-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./speaker-studio-cad-<ver>-1-x86_64.pkg.tar.zst` *(or build from [`packaging/archlinux/PKGBUILD`](packaging/archlinux/PKGBUILD) via `makepkg -si`)* |
+| **Windows 10 / 11 (`x64`)** | `SpeakerStudioCAD-<ver>-windows-x64-setup.exe` | Run the Setup Wizard → launch from Start Menu or Desktop |
+
+> Every installed binary also includes the headless CLI via `speaker-studio-cad --cli ...` and built-in self-test via `speaker-studio-cad --health-check`.
+
+### Installation & Quick Start (From Source or Docker)
 
 #### Option A — Run Locally (macOS, Linux, Windows)
 
