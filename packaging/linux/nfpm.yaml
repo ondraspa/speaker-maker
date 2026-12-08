@@ -35,14 +35,16 @@ scripts:
   postinstall: ./postinstall.sh
   postremove: ./postinstall.sh
 
+rpm:
+  group: Applications/Multimedia
+
+archlinux:
+  pkgbase: speaker-studio-cad
+
 overrides:
   deb:
     recommends:
       - xdg-utils
   rpm:
-    group: Applications/Multimedia
     recommends:
       - xdg-utils
-  archlinux:
-    pkgbase: speaker-studio-cad
-    replaces: []

@@ -34,12 +34,28 @@ DMG_PATH="${OUT_DIR}/${DMG_NAME}"
 rm -f "${DMG_PATH}"
 
 echo "Creating compressed DMG: ${DMG_PATH} ..."
-hdiutil create \
-  -volname "Speaker Studio CAD ${VERSION}" \
-  -srcfolder "${STAGE_DIR}" \
-  -ov \
-  -format UDZO \
-  -imagekey zlib-level=9 \
-  "${DMG_PATH}"
+sync
+# Retry hdiutil create up to 5 times to handle macOS CI Spotlight/XProtect transient "Resource busy" locks
+DMG_OK=0
+for attempt in 1 2 3 4 5; do
+  if hdiutil create \
+    -volname "Speaker Studio CAD ${VERSION}" \
+    -srcfolder "${STAGE_DIR}" \
+    -ov \
+    -format UDZO \
+    -imagekey zlib-level=9 \
+    "${DMG_PATH}"; then
+    DMG_OK=1
+    break
+  fi
+  echo "hdiutil attempt ${attempt} failed (likely transient Resource busy); retrying in 5s ..."
+  rm -f "${DMG_PATH}"
+  sleep 5
+done
+
+if [[ "${DMG_OK}" -ne 1 ]]; then
+  echo "ERROR: hdiutil failed after 5 attempts." >&2
+  exit 1
+fi
 
 echo "Built macOS installer: ${DMG_PATH} ($(du -h "${DMG_PATH}" | awk '{print $1}'))"
