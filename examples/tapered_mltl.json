@@ -1,0 +1,101 @@
+{
+  "name": "Reverse-Tapered TL Tower",
+  "input_voltage_v": 2.83,
+  "input_power_w": 50.0,
+  "sample_rate_hz": 48000,
+  "baffle": {
+    "width_mm": 210.0,
+    "height_mm": 960.0,
+    "depth_mm": 320.0,
+    "wall_thickness_mm": 18.0,
+    "edge_treatment": "chamfer",
+    "edge_radius_mm": 22.0,
+    "diffraction_enabled": true
+  },
+  "drivers": [
+    {
+      "id": "woofer",
+      "name": "7\" Paper Reference Woofer",
+      "role": "woofer",
+      "enabled": true,
+      "baffle_x_mm": 105.0,
+      "baffle_y_mm": 720.0,
+      "z_offset_mm": 16.0,
+      "ts": {
+        "fs_hz": 36.5,
+        "qts": 0.39,
+        "qes": 0.45,
+        "qms": 2.9,
+        "vas_l": 27.8,
+        "sd_cm2": 136.8,
+        "xmax_mm": 6.0,
+        "re_ohm": 6.3,
+        "le_mh": 0.68,
+        "bl_tm": 7.4,
+        "mms_g": 16.5,
+        "diameter_mm": 180.0,
+        "cutout_mm": 148.0
+      },
+      "enclosure": {
+        "topology": "tapered_tl",
+        "tl_length_m": 2.1,
+        "tl_throat_area_cm2": 320.0,
+        "tl_mouth_area_cm2": 115.0,
+        "tl_taper_profile": "linear",
+        "tl_driver_offset_ratio": 0.18,
+        "tl_stuffing_throat_kg_m3": 10.0,
+        "tl_stuffing_mouth_kg_m3": 2.5,
+        "tl_segments": 40,
+        "tl_folds": 2
+      },
+      "crossover": {
+        "mode": "dsp",
+        "filter_type": "lowpass",
+        "alignment": "lr4",
+        "fc_hz": 2000.0,
+        "bsc_enabled": true,
+        "dsp_bsc_f0_hz": 380.0,
+        "dsp_bsc_gain_db": 4.2,
+        "dsp_bsc_q": 0.707
+      }
+    },
+    {
+      "id": "tweeter",
+      "name": "1\" Textile Dome Tweeter",
+      "role": "tweeter",
+      "enabled": true,
+      "baffle_x_mm": 105.0,
+      "baffle_y_mm": 865.0,
+      "z_offset_mm": 4.0,
+      "ts": {
+        "fs_hz": 720.0,
+        "qts": 0.48,
+        "qes": 0.62,
+        "qms": 2.1,
+        "vas_l": 0.015,
+        "sd_cm2": 7.0,
+        "xmax_mm": 0.5,
+        "re_ohm": 5.8,
+        "le_mh": 0.04,
+        "bl_tm": 3.1,
+        "mms_g": 0.35,
+        "sensitivity_db": 91.2,
+        "diameter_mm": 104.0,
+        "cutout_mm": 74.0
+      },
+      "enclosure": {
+        "topology": "sealed",
+        "vb_l": 0.25,
+        "fill_factor": 1.0
+      },
+      "crossover": {
+        "mode": "dsp",
+        "filter_type": "highpass",
+        "alignment": "lr4",
+        "fc_hz": 2000.0,
+        "dsp_gain_db": -3.2,
+        "dsp_delay_ms": 0.035
+      }
+    }
+  ]
+}

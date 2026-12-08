@@ -1,0 +1,13 @@
+[package]
+name = "speaker-analyzer-desktop"
+version = "1.0.0"
+description = "Cross-platform Speaker Enclosure, Diffraction & Crossover Acoustic Analysis Desktop App"
+edition = "2021"
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

@@ -1,0 +1,678 @@
+:root {
+  --bg-root: #0d121b;
+  --bg-docbar: #131924;
+  --bg-toolbar: #171f2e;
+  --bg-panel: #141a26;
+  --bg-card: #1a2233;
+  --bg-input: #0e141f;
+  --border: #263144;
+  --border-bright: #33435e;
+  --text-primary: #e6edf7;
+  --text-muted: #8ea0ba;
+  --onshape-blue: #2f74f0;
+  --onshape-blue-glow: #38bdf8;
+  --accent: #38bdf8;
+  --accent-2: #4ade80;
+  --warn: #f59e0b;
+  --danger: #f43f5e;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg-root);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+  font-size: 12.5px;
+  user-select: none;
+}
+
+input, select, textarea, table {
+  user-select: auto;
+}
+
+/* Onshape-Style 4-Row Shell: DocBar / FeatureToolbar / Workspace / BottomTabs */
+.cad-shell {
+  display: grid;
+  grid-template-rows: 46px 54px 1fr 38px;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--bg-root);
+}
+
+/* 1. Top Document Bar */
+.cad-docbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 14px;
+  background: var(--bg-docbar);
+  border-bottom: 1px solid var(--border);
+  gap: 12px;
+}
+
+.docbar-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #2563eb, #38bdf8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #fff;
+  box-shadow: 0 0 14px rgba(56, 189, 248, 0.3);
+}
+
+.brand-titles {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-titles strong {
+  font-size: 13.5px;
+  color: #f8fafc;
+  letter-spacing: 0.01em;
+}
+
+.brand-titles input {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 11px;
+  padding: 0;
+  width: 195px;
+  outline: none;
+}
+
+.brand-titles input:focus {
+  color: #fff;
+}
+
+.version-pill {
+  background: #232d40;
+  border: 1px solid var(--border-bright);
+  color: #cbd5e1;
+  border-radius: 999px;
+  padding: 2px 9px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.icon-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-muted);
+  border-radius: 6px;
+  width: 28px;
+  height: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.icon-btn:hover:not(:disabled) {
+  background: #202a3d;
+  border-color: var(--border-bright);
+  color: #fff;
+}
+
+.icon-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.telemetry-strip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #1a2233;
+  border: 1px solid var(--border-bright);
+  border-radius: 7px;
+  padding: 5px 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  color: #cbd5e1;
+}
+
+.telemetry-sep {
+  color: #3b4b68;
+}
+
+/* 2. Context-Sensitive Feature Toolbar */
+.cad-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px 12px;
+  background: var(--bg-toolbar);
+  border-bottom: 1px solid var(--border);
+  overflow-x: auto;
+}
+
+.tool-btn {
+  background: transparent;
+  border: 1px solid transparent;
+  color: #cbd5e1;
+  border-radius: 6px;
+  padding: 5px 10px;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 64px;
+  font-size: 10.5px;
+  white-space: nowrap;
+  transition: background 0.12s, border-color 0.12s;
+}
+
+.tool-btn:hover {
+  background: rgba(56, 189, 248, 0.1);
+  border-color: rgba(56, 189, 248, 0.35);
+  color: #fff;
+}
+
+.tool-btn.active {
+  background: rgba(47, 116, 240, 0.25);
+  border-color: var(--onshape-blue);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgba(56, 189, 248, 0.2);
+}
+
+.toolbar-divider {
+  width: 1px;
+  height: 30px;
+  background: var(--border);
+  margin: 0 4px;
+}
+
+/* 3. Main Body Workspace */
+.cad-body {
+  display: grid;
+  grid-template-columns: 272px 1fr;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.cad-body.dfm-layout {
+  grid-template-columns: 292px 1fr 310px;
+}
+
+.cad-body.acoustic-layout {
+  grid-template-columns: 350px 1fr;
+}
+
+/* Left Feature Tree Rail (Onshape-Style) */
+.feature-rail {
+  background: var(--bg-panel);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.rail-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #e2e8f0;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.015);
+}
+
+.feature-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5.5px 10px;
+  cursor: pointer;
+  color: #cbd5e1;
+  font-size: 11.8px;
+  border-left: 2px solid transparent;
+}
+
+.feature-row:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.feature-row.selected {
+  background: rgba(47, 116, 240, 0.18);
+  border-left-color: var(--onshape-blue-glow);
+  color: #fff;
+}
+
+.feature-row.rolled-back {
+  opacity: 0.36;
+  text-decoration: line-through;
+}
+
+.feature-row.suppressed {
+  opacity: 0.48;
+  font-style: italic;
+}
+
+.rollback-bar {
+  height: 3px;
+  margin: 4px 10px 6px 10px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #2563eb, #38bdf8);
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.85);
+}
+
+.feature-row .feature-actions {
+  display: flex;
+  gap: 3px;
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
+.feature-row:hover .feature-actions,
+.feature-row.suppressed .feature-actions {
+  opacity: 1;
+}
+
+/* 3D Viewport Stage (Radial CAD Studio Gradient from Mockup) */
+.cad-viewport-stage {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: radial-gradient(circle at 48% 46%, #202d42 0%, #141d2c 56%, #0c121b 100%);
+  display: flex;
+  flex-direction: column;
+}
+
+/* Floating Onshape Feature Dialog */
+.floating-feature-dialog {
+  position: absolute;
+  right: 16px;
+  top: 138px;
+  width: 268px;
+  background: rgba(20, 27, 40, 0.94);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-bright);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+  z-index: 20;
+  overflow: hidden;
+}
+
+.dialog-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, 0.025);
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.dialog-body {
+  padding: 11px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.dialog-row {
+  display: grid;
+  grid-template-columns: 78px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+
+.dialog-row > label {
+  color: #cbd5e1;
+}
+
+.onshape-selection-pill {
+  background: linear-gradient(180deg, #2a6de8 0%, #1d57c9 100%);
+  border: 1px solid #60a5fa;
+  color: #fff;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.onshape-input {
+  background: #0e1420;
+  border: 1px solid #354766;
+  color: #f8fafc;
+  border-radius: 5px;
+  padding: 5px 8px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  width: 100%;
+  outline: none;
+}
+
+.onshape-input:focus {
+  border-color: #3b82f6;
+  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+}
+
+/* Toggle Switch */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  color: #e2e8f0;
+  cursor: pointer;
+  padding-top: 2px;
+}
+
+.toggle-switch {
+  width: 34px;
+  height: 18px;
+  border-radius: 999px;
+  background: #334155;
+  position: relative;
+  flex-shrink: 0;
+  transition: background 0.15s;
+}
+
+.toggle-switch.on {
+  background: #2f74f0;
+}
+
+.toggle-switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.15s;
+}
+
+.toggle-switch.on::after {
+  transform: translateX(16px);
+}
+
+/* 4. Bottom Onshape Document Tabs Bar */
+.cad-bottom-tabs {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: #10151f;
+  border-top: 1px solid var(--border);
+  gap: 8px;
+}
+
+.doc-tabs-group {
+  display: flex;
+  align-items: stretch;
+  height: 100%;
+  gap: 2px;
+}
+
+.doc-tab-btn {
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--text-muted);
+  padding: 0 14px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.doc-tab-btn:hover {
+  color: #e2e8f0;
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.doc-tab-btn.active {
+  color: #fff;
+  background: rgba(47, 116, 240, 0.15);
+  border-bottom-color: #38bdf8;
+  font-weight: 600;
+}
+
+/* Shared Cards / Buttons / Tables for Acoustic & Export Sub-studios */
+.sidebar-body {
+  padding: 12px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.card-title {
+  font-size: 11.5px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.field-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 8px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  justify-content: space-between;
+  gap: 4px;
+}
+
+.field input[type="number"],
+.field input[type="text"],
+.field select {
+  width: 100%;
+  min-width: 0;
+  background: var(--bg-input);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 5px 7px;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+
+.field input[type="range"] {
+  width: 100%;
+  accent-color: var(--onshape-blue);
+}
+
+.pill-btn {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 6px 10px;
+  cursor: pointer;
+  font-size: 11.5px;
+  font-weight: 500;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.pill-btn:hover {
+  border-color: var(--accent);
+}
+
+.pill-btn.active {
+  background: rgba(47, 116, 240, 0.22);
+  border-color: #3b82f6;
+  color: #fff;
+}
+
+.pill-btn.primary {
+  background: linear-gradient(180deg, #2563eb 0%, #1d4ed8 100%);
+  border-color: #3b82f6;
+  color: #fff;
+  font-weight: 600;
+}
+
+.pill-btn.primary:hover {
+  background: linear-gradient(180deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.chart-surface {
+  flex: 1;
+  min-height: 0;
+  background: var(--bg-panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+}
+
+.main-area {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  padding: 10px 12px;
+  gap: 8px;
+}
+
+.chart-tabs-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-tabs {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.overlay-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.overlay-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  font-size: 11px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.metric-pill {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.metric-pill.warn {
+  border-color: var(--danger);
+  color: #fda4af;
+}
+
+table.data-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+  font-family: var(--font-mono);
+}
+
+table.data-table th,
+table.data-table td {
+  border-bottom: 1px solid var(--border);
+  padding: 5px 6px;
+  text-align: left;
+}
+
+table.data-table th {
+  color: var(--text-muted);
+  font-weight: 600;
+}
+
+/* Sleek Dark CAD Scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #0d1320;
+}
+::-webkit-scrollbar-thumb {
+  background: #2b3850;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3d5174;
+}

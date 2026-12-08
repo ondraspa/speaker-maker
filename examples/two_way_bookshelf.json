@@ -1,0 +1,102 @@
+{
+  "name": "Reference 2-Way Bookshelf",
+  "input_voltage_v": 2.83,
+  "input_power_w": 50.0,
+  "sample_rate_hz": 48000,
+  "baffle": {
+    "width_mm": 220.0,
+    "height_mm": 380.0,
+    "depth_mm": 280.0,
+    "wall_thickness_mm": 18.0,
+    "edge_treatment": "roundover",
+    "edge_radius_mm": 19.0,
+    "diffraction_enabled": true
+  },
+  "drivers": [
+    {
+      "id": "woofer",
+      "name": "6.5\" Aluminum Midwoofer",
+      "role": "woofer",
+      "enabled": true,
+      "baffle_x_mm": 110.0,
+      "baffle_y_mm": 165.0,
+      "z_offset_mm": 18.0,
+      "inverted_polarity": false,
+      "ts": {
+        "fs_hz": 37.0,
+        "qts": 0.35,
+        "qes": 0.39,
+        "qms": 3.5,
+        "vas_l": 24.5,
+        "sd_cm2": 134.0,
+        "xmax_mm": 5.5,
+        "re_ohm": 5.9,
+        "le_mh": 0.52,
+        "bl_tm": 7.8,
+        "mms_g": 16.0,
+        "diameter_mm": 171.0,
+        "cutout_mm": 144.0
+      },
+      "enclosure": {
+        "topology": "vented",
+        "vb_l": 16.0,
+        "fb_hz": 42.0,
+        "fill_factor": 1.08,
+        "port_type": "circular",
+        "port_diameter_mm": 52.0,
+        "port_end_correction": 0.732
+      },
+      "crossover": {
+        "mode": "passive",
+        "filter_type": "lowpass",
+        "alignment": "lr2",
+        "fc_hz": 2200.0,
+        "nominal_z_ohm": 8.0,
+        "bsc_enabled": true,
+        "bsc_r_ohm": 4.7,
+        "bsc_l_mh": 1.8,
+        "zobel_enabled": true
+      }
+    },
+    {
+      "id": "tweeter",
+      "name": "1\" Textile Dome Tweeter",
+      "role": "tweeter",
+      "enabled": true,
+      "baffle_x_mm": 110.0,
+      "baffle_y_mm": 305.0,
+      "z_offset_mm": 4.0,
+      "inverted_polarity": true,
+      "ts": {
+        "fs_hz": 720.0,
+        "qts": 0.48,
+        "qes": 0.62,
+        "qms": 2.1,
+        "vas_l": 0.015,
+        "sd_cm2": 7.0,
+        "xmax_mm": 0.5,
+        "re_ohm": 5.8,
+        "le_mh": 0.04,
+        "bl_tm": 3.1,
+        "mms_g": 0.35,
+        "sensitivity_db": 91.2,
+        "diameter_mm": 104.0,
+        "cutout_mm": 74.0
+      },
+      "enclosure": {
+        "topology": "sealed",
+        "vb_l": 0.25,
+        "fill_factor": 1.0
+      },
+      "crossover": {
+        "mode": "passive",
+        "filter_type": "highpass",
+        "alignment": "lr2",
+        "fc_hz": 2200.0,
+        "nominal_z_ohm": 8.0,
+        "lpad_enabled": true,
+        "lpad_atten_db": 3.5
+      }
+    }
+  ]
+}
